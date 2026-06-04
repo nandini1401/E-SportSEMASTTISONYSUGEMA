@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bagan Turnamen | MLBB Tournament STTI Sony Sugema</title>
+    <!-- Tailwind CSS for utility styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Premium External Stylesheet -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="p-4 md:p-10 relative">
+    <!-- Floating Background Orbs for Premium Vibe -->
+    <div class="bg-orb orb-blue"></div>
+    <div class="bg-orb orb-gold"></div>
+
+    <div class="mx-auto max-w-6xl space-y-8 relative z-10">
+      <!-- Navbar (Consistent Header Component) -->
+      <nav class="glass rounded-full px-4 md:px-6 py-4 flex flex-wrap gap-4 justify-between items-center relative z-20 shadow-lg">
+        <div class="font-black text-blue-900 tracking-wider flex items-center gap-3">
+          <img
+            src="logo.jpeg"
+            alt="Logo Turnamen MLBB"
+            class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-sm object-cover border border-blue-100"
+          />
+          <span class="hidden sm:inline text-lg tracking-widest font-black text-blue-900">STTIS ESPORTS</span>
+        </div>
+        <div class="flex gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
+          <a
+            href="index.html"
+            id="btn-home"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Home
+          </a>
+          <a
+            href="bagan.html"
+            id="btn-bracket"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Bagan
+          </a>
+          <a
+            href="pengumuman.html"
+            id="btn-juara"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Pengumuman
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Bracket View -->
+      <div id="tab-bracket" class="fade-in space-y-6">
+        <section
+          class="glass rounded-[2.5rem] p-6 md:p-10 border-t-[8px] border-t-yellow-500 shadow-2xl relative"
+        >
+          <div class="text-center mb-10">
+            <h2 class="text-3xl font-black text-blue-900 uppercase tracking-widest md:text-4xl">
+              Bagan Pertandingan
+            </h2>
+            <p class="text-slate-500 mt-2 font-medium">
+              Alur kualifikasi menuju tahta juara utama.
+            </p>
+            
+            <!-- Admin Control Hint (Shown only when admin is logged in) -->
+            <div
+              id="admin-bracket-hint"
+              class="hidden mt-6 bg-blue-50 text-blue-700 text-sm inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl border border-blue-200 shadow-sm animate-pulse"
+            >
+              <span>💡</span>
+              <span class="font-bold">Mode Admin:</span>
+              <span>Klik nama tim dalam bagan untuk meloloskan mereka ke babak selanjutnya.</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Horizontal Bracket container -->
+          <div class="overflow-x-auto pb-8 no-scrollbar scroll-smooth">
+            <div
+              id="bracket-container"
+              class="min-w-fit flex gap-8 items-stretch justify-start md:justify-center px-4"
+            >
+              <!-- Populated dynamically via bracket.js -->
+            </div>
+          </div>
+
+          <!-- Third-Place Match display -->
+          <div
+            id="bronze-match-container"
+            class="mt-12 flex justify-center hidden"
+          >
+            <!-- Populated dynamically via bracket.js -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Script dependencies -->
+    <script src="js/shared.js"></script>
+    <script src="js/bracket.js"></script>
+  </body>
+</html>

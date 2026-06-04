@@ -1,0 +1,1576 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MLBB Tournament | STTI Sony Sugema</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;900&display=swap");
+
+      :root {
+        color-scheme: light;
+        font-family: "Outfit", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: #334155;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(30, 58, 138, 0.05),
+            transparent 40%
+          ),
+          radial-gradient(
+            circle at bottom right,
+            rgba(234, 179, 8, 0.05),
+            transparent 40%
+          ),
+          #f8fafc;
+      }
+
+      .glass {
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 10px 40px -10px rgba(30, 58, 138, 0.08);
+      }
+
+      .custom-input,
+      .custom-file,
+      .custom-select {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #0f172a;
+        transition: all 0.2s ease;
+      }
+
+      .custom-input:focus,
+      .custom-file:focus,
+      .custom-select:focus {
+        outline: none;
+        border-color: #1e3a8a;
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+      }
+
+      .custom-input::placeholder {
+        color: #94a3b8;
+      }
+
+      .fade-in {
+        animation: fadeIn 0.4s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Bracket Connector Styles */
+      .bracket-col {
+        position: relative;
+      }
+      .bracket-connector {
+        position: relative;
+      }
+      @media (min-width: 768px) {
+        .bracket-connector::after {
+          content: "";
+          position: absolute;
+          top: 50%;
+          right: -2rem;
+          width: 2rem;
+          height: 2px;
+          background-color: #cbd5e1;
+          z-index: -1;
+        }
+        .bracket-col:last-child .bracket-connector::after {
+          display: none;
+        }
+      }
+
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-10">
+    <div
+      id="loadingModal"
+      class="hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-900/80 backdrop-blur-md px-4 fade-in"
+    >
+      <div class="text-center space-y-4">
+        <div
+          class="w-16 h-16 border-4 border-blue-400 border-t-transparent rounded-full animate-spin mx-auto"
+        ></div>
+        <h3 class="text-xl font-bold text-white tracking-widest animate-pulse">
+          Menyambungkan ke Server...
+        </h3>
+      </div>
+    </div>
+
+    <div
+      id="customAlertModal"
+      class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm fade-in px-4"
+    >
+      <div
+        class="bg-white p-8 rounded-3xl shadow-xl max-w-sm w-full text-center"
+      >
+        <div
+          id="alertIcon"
+          class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-black"
+        >
+          !
+        </div>
+        <h3 id="alertTitle" class="text-2xl font-bold text-blue-900 mb-2">
+          Pemberitahuan
+        </h3>
+        <p id="alertMessage" class="text-slate-600 mb-6 text-sm">
+          Pesan alert disini.
+        </p>
+        <button
+          onclick="closeCustomAlert()"
+          class="w-full bg-blue-900 text-white rounded-xl py-3 font-bold hover:bg-blue-800 transition shadow-lg shadow-blue-900/20"
+        >
+          MENGERTI
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="customConfirmModal"
+      class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm fade-in px-4"
+    >
+      <div
+        class="bg-white p-8 rounded-3xl shadow-xl max-w-sm w-full text-center"
+      >
+        <div
+          class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-black"
+        >
+          ?
+        </div>
+        <h3 id="confirmTitle" class="text-2xl font-bold text-blue-900 mb-2">
+          Konfirmasi
+        </h3>
+        <p id="confirmMessage" class="text-slate-600 mb-6 text-sm">
+          Pesan konfirmasi disini.
+        </p>
+        <div class="flex gap-3">
+          <button
+            onclick="closeCustomConfirm()"
+            class="flex-1 bg-slate-100 text-slate-600 rounded-xl py-3 font-bold hover:bg-slate-200 transition"
+          >
+            Batal
+          </button>
+          <button
+            id="btnConfirmAction"
+            class="flex-1 bg-red-500 text-white rounded-xl py-3 font-bold hover:bg-red-600 transition shadow-lg shadow-red-500/30"
+          >
+            Ya, Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="successModal"
+      class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm fade-in px-4"
+    >
+      <div
+        class="bg-white p-8 rounded-3xl shadow-xl max-w-md w-full text-center border-t-[8px] border-t-green-500"
+      >
+        <div
+          class="w-20 h-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl font-black shadow-sm"
+        >
+          ✓
+        </div>
+        <h3 class="text-2xl font-black text-blue-900 mb-2">
+          Pendaftaran Berhasil!
+        </h3>
+        <p class="text-slate-600 mb-6 text-sm leading-relaxed">
+          Data tim kamu telah berhasil dikirim ke server panitia. <br />
+          <strong>Wajib bergabung</strong> ke Grup WhatsApp untuk instruksi
+          teknis dan jadwal tanding.
+        </p>
+        <div class="flex flex-col gap-3">
+          <a
+            href="https://chat.whatsapp.com/LmIuCpBOuh8KJXKkogABpx"
+            target="_blank"
+            class="w-full bg-green-500 text-white rounded-xl py-4 font-bold hover:bg-green-600 transition shadow-lg shadow-green-500/30 flex justify-center items-center gap-2 text-lg"
+          >
+            <svg
+              class="w-6 h-6"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M12.031 21c-1.566 0-3.08-.421-4.407-1.22l-.316-.188-3.276.858.874-3.195-.205-.326A8.905 8.905 0 0 1 3.125 12c0-4.945 4.022-8.975 8.95-8.975 2.399 0 4.654.935 6.347 2.632A8.91 8.91 0 0 1 21 12.012c0 4.948-4.022 8.988-8.969 8.988zm-5.748-2.613c1.157.685 2.457 1.045 3.793 1.045 4.093 0 7.426-3.344 7.426-7.436a7.406 7.406 0 0 0-2.185-5.267A7.382 7.382 0 0 0 10.057 4.54C5.965 4.54 2.633 7.884 2.633 11.975c0 1.341.353 2.651 1.026 3.824l-1.034 3.784 3.864-1.018l-.206-.178zm7.502-4.004c-.347-.174-2.052-1.014-2.37-1.132-.317-.117-.549-.174-.781.174-.231.348-.897 1.131-1.099 1.364-.202.232-.405.261-.752.087-.347-.174-1.465-.541-2.793-1.728-.188-.168-.358-.352-.51-.55-.152-.198-.328-.507-.386-.622-.058-.115.01-.227.1-.341.055-.069.117-.145.174-.216.059-.074.103-.146.16-.245.058-.098.029-.184-.001-.273-.028-.087-.781-1.882-1.07-2.576-.282-.676-.569-.584-.781-.595l-.666-.011c-.231 0-.607.087-.925.435s-1.215 1.189-1.215 2.9c0 1.71 1.244 3.362 1.417 3.593.174.232 2.45 3.743 5.938 5.25.832.359 1.482.573 1.989.734.835.266 1.597.228 2.196.138.67-.101 2.052-.839 2.34-1.65.289-.811.289-1.505.202-1.65-.087-.145-.317-.231-.664-.405z"
+              />
+            </svg>
+            GABUNG GRUP WA
+          </a>
+          <button
+          >
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="editModal"
+      class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 fade-in"
+    >
+      <div class="bg-white p-6 md:p-8 rounded-3xl shadow-xl max-w-md w-full">
+        <h3 class="text-2xl font-bold text-blue-900 mb-4">Edit Data Tim</h3>
+        <form id="editForm" class="space-y-4">
+          <input type="hidden" id="editId" />
+          <div>
+            <label class="block text-sm font-semibold text-slate-600 mb-1"
+              >Nama Tim</label
+            >
+            <input
+              type="text"
+              id="editTim"
+              required
+              class="custom-input w-full rounded-xl p-3"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-600 mb-1"
+              >Nama Ketua</label
+            >
+            <input
+              type="text"
+              id="editKetua"
+              required
+              class="custom-input w-full rounded-xl p-3"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-600 mb-1"
+              >WhatsApp</label
+            >
+            <input
+              type="text"
+              id="editWa"
+              required
+              class="custom-input w-full rounded-xl p-3"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-600 mb-1"
+              >ID Game</label
+            >
+            <input
+              type="text"
+              id="editIdGame"
+              required
+              class="custom-input w-full rounded-xl p-3"
+            />
+          </div>
+          <div class="flex gap-3 pt-2">
+            <button
+              type="button"
+              onclick="closeEditModal()"
+              class="flex-1 bg-slate-100 text-slate-600 rounded-xl py-3 font-bold hover:bg-slate-200 transition"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-1 bg-blue-900 text-white rounded-xl py-3 font-bold hover:bg-blue-800 transition"
+            >
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div
+      id="spinModal"
+      class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 backdrop-blur-md px-4"
+    >
+      <div class="text-center space-y-4">
+        <div class="inline-block animate-spin text-yellow-400 text-6xl">🎲</div>
+        <h3
+          class="text-2xl font-black text-white tracking-widest uppercase animate-pulse"
+        >
+          Sistem Sedang Mengacak...
+        </h3>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-6xl space-y-8 relative z-10">
+      <nav
+        class="glass rounded-full px-4 md:px-6 py-4 flex flex-wrap gap-4 justify-between items-center"
+      >
+        <div
+          class="font-black text-blue-900 tracking-wider flex items-center gap-3"
+        >
+          <img
+            src="logo.jpeg"
+            alt="Logo Turnamen MLBB"
+            class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-sm object-cover border border-blue-100"
+          />
+          <span class="hidden sm:inline">STTIS ESPORTS</span>
+        </div>
+        <div class="flex gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
+          <button
+            onclick="switchTab('home')"
+            id="btn-home"
+            class="px-5 py-2 rounded-full bg-blue-900 text-white text-sm font-semibold shadow-md transition whitespace-nowrap"
+          >
+            Home
+          </button>
+          <button
+            onclick="switchTab('bracket')"
+            id="btn-bracket"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Bagan
+          </button>
+          <button
+            onclick="switchTab('juara')"
+            id="btn-juara"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Pengumuman
+          </button>
+          <button
+            onclick="switchTab('admin')"
+            id="btn-admin"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Admin Panel
+          </button>
+        </div>
+      </nav>
+
+      <div id="tab-home" class="space-y-10 fade-in block">
+        <header
+          class="glass rounded-[2.5rem] p-8 md:p-10 relative overflow-hidden"
+        >
+          <div
+            class="relative z-10 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] items-center"
+          >
+            <div class="space-y-6 text-center lg:text-left">
+              <div
+                class="flex items-center justify-center lg:justify-start gap-4 mb-4"
+              >
+                <img
+                  src="logo kmpus.png"
+                  alt="Logo STTI"
+                  class="w-16 h-16 object-contain"
+                />
+                <img
+                  src="logo senat.jpg"
+                  alt="Logo Senat"
+                  class="w-16 h-16 object-contain rounded-full shadow-sm"
+                />
+              </div>
+              <div
+                class="inline-flex items-center justify-center gap-3 rounded-3xl bg-blue-50 px-5 py-3 text-sm text-blue-900 border border-blue-100"
+              >
+                <div class="space-y-1">
+                  <p class="font-bold">STTI Sony Sugema</p>
+                  <p
+                    class="text-blue-700/80 text-xs uppercase tracking-wider font-semibold"
+                  >
+                    Turnamen Mobile Legends
+                  </p>
+                </div>
+              </div>
+              <div class="space-y-4">
+                <h1
+                  class="text-4xl font-black uppercase tracking-[0.1em] text-blue-900 sm:text-5xl md:text-6xl drop-shadow-sm"
+                >
+                  MLBB <span class="text-yellow-500">TOURNAMENT</span>
+                </h1>
+                <p
+                  class="max-w-2xl text-slate-600 text-base md:text-lg leading-relaxed"
+                >
+                  Daftarkan tim kamu sekarang dan bertanding untuk memperebutkan
+                  total hadiah jutaan rupiah plus beasiswa, piala, dan
+                  sertifikat! Jadilah juara di event esports resmi kampus.
+                </p>
+              </div>
+              <div
+                class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start pt-2"
+              >
+                <a
+                  href="#form"
+                  class="inline-flex items-center justify-center rounded-3xl bg-blue-900 px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-900/20 transition hover:scale-[1.02] hover:bg-blue-800"
+                  >Daftar Sekarang</a
+                >
+              </div>
+            </div>
+            <div
+              class="relative w-full max-w-sm mx-auto lg:mx-0 lg:ml-auto group"
+            >
+              <div
+                class="absolute -inset-2 rounded-[2rem] bg-yellow-400 opacity-20 blur-2xl transition duration-500 group-hover:opacity-40"
+              ></div>
+              <img
+                src="logo poster.jpeg"
+                alt="Poster MLBB STTI"
+                class="relative z-10 w-full h-auto rounded-[1.5rem] border-[4px] border-white shadow-xl transform transition duration-500 group-hover:scale-[1.03] group-hover:-translate-y-2 object-cover"
+              />
+            </div>
+          </div>
+        </header>
+
+        <section
+          class="glass rounded-[2rem] p-8 border-t-[6px] border-t-yellow-500"
+          id="form"
+        >
+          <div
+            class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8"
+          >
+            <div>
+              <p
+                class="text-sm uppercase tracking-[0.2em] font-bold text-yellow-600"
+              >
+                Formulir Registrasi
+              </p>
+              <h2 class="mt-2 text-3xl font-black text-blue-900">
+                Isi Data Timmu
+              </h2>
+            </div>
+            <div
+              class="rounded-2xl bg-blue-50 border border-blue-100 px-5 py-3 text-sm text-blue-900"
+            >
+              <p>
+                Biaya Registrasi: <strong class="text-lg">Rp 100.000</strong> /
+                Team
+              </p>
+            </div>
+          </div>
+          <form id="regForm" class="grid gap-5">
+            <div class="grid gap-5 md:grid-cols-2">
+              <div>
+                <label class="mb-2 block text-sm font-semibold text-slate-600"
+                  >Nama Ketua Tim</label
+                >
+                <input
+                  type="text"
+                  id="ketua"
+                  placeholder="Masukkan nama ketua"
+                  required
+                  class="custom-input w-full rounded-2xl p-4"
+                />
+              </div>
+              <div>
+                <label class="mb-2 block text-sm font-semibold text-slate-600"
+                  >Nama Tim</label
+                >
+                <input
+                  type="text"
+                  id="tim"
+                  placeholder="Masukkan nama tim"
+                  required
+                  class="custom-input w-full rounded-2xl p-4"
+                />
+              </div>
+            </div>
+            <div class="grid gap-5 md:grid-cols-2">
+              <div>
+                <label class="mb-2 block text-sm font-semibold text-slate-600"
+                  >WhatsApp Ketua</label
+                >
+                <input
+                  type="text"
+                  id="wa"
+                  placeholder="Contoh: 08123456789"
+                  required
+                  class="custom-input w-full rounded-2xl p-4"
+                />
+              </div>
+              <div>
+                <label class="mb-2 block text-sm font-semibold text-slate-600"
+                  >ID Game & Server (Ketua)</label
+                >
+                <input
+                  type="text"
+                  id="id_game"
+                  placeholder="Contoh: 12345678 (1234)"
+                  required
+                  class="custom-input w-full rounded-2xl p-4"
+                />
+              </div>
+            </div>
+            <div>
+              <label
+                for="bukti"
+                class="mb-2 block text-sm font-semibold text-slate-600"
+                >Upload Bukti Transfer</label
+              >
+              <input
+                type="file"
+                id="bukti"
+                accept="image/*"
+                required
+                class="custom-file w-full rounded-2xl p-3 text-sm"
+              />
+            </div>
+            <button
+              type="submit"
+              class="mt-4 w-full rounded-2xl bg-yellow-500 hover:bg-yellow-400 px-6 py-4 text-base font-bold text-blue-900 shadow-lg shadow-yellow-500/30 transition hover:-translate-y-1"
+            >
+              KIRIM PENDAFTARAN
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <div id="tab-bracket" class="hidden fade-in space-y-6 block">
+        <section
+          class="glass rounded-[2rem] p-6 md:p-8 border-t-[6px] border-t-yellow-500"
+        >
+          <div class="text-center mb-10">
+            <h2
+              class="text-3xl font-black text-blue-900 uppercase tracking-widest"
+            >
+              Bagan Turnamen
+            </h2>
+            <p class="text-slate-500 mt-2">
+              Daftar pertandingan hingga babak final.
+            </p>
+            <div
+              id="admin-bracket-hint"
+              class="hidden mt-4 bg-blue-50 text-blue-700 text-sm inline-block px-4 py-2 rounded-xl border border-blue-200"
+            >
+              💡 <strong>Mode Admin:</strong> Klik nama tim untuk menetapkan
+              sebagai pemenang ke babak selanjutnya. Pemenang Final otomatis
+              menjadi Juara 1, yang kalah Juara 2.
+            </div>
+          </div>
+          <div class="overflow-x-auto pb-8 no-scrollbar">
+            <div
+              id="bracket-container"
+              class="min-w-fit flex gap-8 items-stretch justify-start md:justify-center"
+            ></div>
+          </div>
+
+          <div
+            id="bronze-match-container"
+            class="mt-12 flex justify-center hidden"
+          ></div>
+        </section>
+      </div>
+
+      <div id="tab-juara" class="hidden fade-in space-y-6 block">
+        <section
+          class="glass rounded-[2rem] p-6 md:p-12 border-t-[6px] border-t-blue-900 text-center"
+        >
+          <div class="mb-12">
+            <p
+              class="text-sm uppercase tracking-[0.2em] font-bold text-yellow-600 mb-2"
+            >
+              Hall of Fame
+            </p>
+            <h2
+              class="text-4xl font-black text-blue-900 uppercase tracking-widest"
+            >
+              PENGUMUMAN JUARA
+            </h2>
+            <p class="text-slate-500 mt-2">
+              Selamat kepada tim yang berhasil memenangkan turnamen ini!
+            </p>
+          </div>
+
+          <div
+            id="podium-container"
+            class="max-w-3xl mx-auto flex items-end justify-center gap-2 md:gap-4 h-64 mt-8 hidden"
+          >
+            <div class="w-1/3 flex flex-col items-center">
+              <div
+                id="juara-2-name"
+                class="font-black text-slate-600 truncate w-full text-center pb-2 text-lg md:text-xl"
+              >
+                Tim A
+              </div>
+              <div
+                class="w-full bg-slate-300 border-t-4 border-slate-400 h-32 rounded-t-xl flex justify-center pt-4 shadow-lg relative"
+              >
+                <span class="text-4xl font-black text-white drop-shadow-md"
+                  >2</span
+                >
+              </div>
+            </div>
+            <div class="w-1/3 flex flex-col items-center relative z-10">
+              <div class="text-4xl mb-1 animate-bounce">👑</div>
+              <div
+                id="juara-1-name"
+                class="font-black text-yellow-600 truncate w-full text-center pb-2 text-xl md:text-2xl drop-shadow-sm"
+              >
+                Tim B
+              </div>
+              <div
+                class="w-full bg-gradient-to-b from-yellow-400 to-yellow-500 border-t-4 border-yellow-300 h-48 rounded-t-xl flex justify-center pt-4 shadow-2xl relative"
+              >
+                <span class="text-6xl font-black text-white drop-shadow-lg"
+                  >1</span
+                >
+              </div>
+            </div>
+            <div class="w-1/3 flex flex-col items-center">
+              <div
+                id="juara-3-name"
+                class="font-black text-orange-700 truncate w-full text-center pb-2 text-lg md:text-xl"
+              >
+                Tim C
+              </div>
+              <div
+                class="w-full bg-orange-300 border-t-4 border-orange-400 h-24 rounded-t-xl flex justify-center pt-4 shadow-lg relative"
+              >
+                <span class="text-3xl font-black text-white drop-shadow-md"
+                  >3</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div id="empty-podium" class="py-16">
+            <span class="text-6xl block mb-4">🏆</span>
+            <p class="font-bold text-slate-500 text-lg">
+              Turnamen Belum Selesai!
+            </p>
+            <p class="text-slate-400">
+              Pengumuman juara akan otomatis tampil setelah Babak Final dan
+              Babak Perebutan Juara 3 selesai di tab Bagan.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div id="tab-admin" class="hidden fade-in space-y-6 block">
+        <section
+          id="admin-login-section"
+          class="glass rounded-[2rem] p-8 max-w-md mx-auto mt-12 text-center border-t-[6px] border-t-blue-900"
+        >
+          <div class="mb-6 flex flex-col items-center">
+            <img
+              src="logo.jpeg"
+              alt="Logo Turnamen MLBB"
+              class="w-20 h-20 mb-4 rounded-2xl shadow-md object-cover border-2 border-white"
+            />
+            <h2 class="text-2xl font-black text-blue-900">Admin Login</h2>
+            <p class="text-slate-500 mt-2 text-sm">
+              Masukan sandi resmi untuk melihat data pendaftar.
+            </p>
+          </div>
+          <form id="loginForm" class="grid gap-4">
+            <input
+              type="password"
+              id="adminPassword"
+              placeholder="Kata Sandi"
+              required
+              class="custom-input w-full rounded-2xl p-4 text-center tracking-widest text-lg font-bold"
+            />
+            <p
+              id="loginError"
+              class="text-red-500 text-sm font-semibold hidden"
+            >
+              Kata sandi salah!
+            </p>
+            <button
+              type="submit"
+              class="w-full rounded-2xl bg-blue-900 hover:bg-blue-800 px-6 py-4 text-base font-bold text-white shadow-lg transition"
+            >
+              MASUK PANEL
+            </button>
+          </form>
+        </section>
+
+        <section
+          id="admin-dashboard-section"
+          class="glass rounded-[2rem] p-8 hidden border-t-[6px] border-t-blue-900"
+        >
+          <div
+            class="mb-8 border-b border-slate-200 pb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          >
+            <div class="flex items-center gap-4">
+              <img
+                src="logo poster.jpeg"
+                alt="Logo Turnamen MLBB"
+                class="w-12 h-12 rounded-xl shadow-sm object-cover hidden sm:block"
+              />
+              <div>
+                <h2 class="text-2xl font-black text-blue-900">
+                  Admin Dashboard
+                </h2>
+                <p class="text-slate-500 mt-1">
+                  Kelola Pendaftaran & Matchmaking.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                onclick="resetBracket()"
+                class="px-5 py-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-bold transition border border-slate-200 shadow-sm flex items-center gap-2"
+              >
+                🔄 Reset Bagan
+              </button>
+              <button
+                onclick="generateSpinBracket()"
+                class="px-5 py-2 rounded-full bg-yellow-400 text-blue-900 hover:bg-yellow-500 text-sm font-bold transition border border-yellow-500 shadow-md flex items-center gap-2"
+              >
+                🎲 Spin Lawan
+              </button>
+              <button
+                onclick="adminLogout()"
+                class="px-5 py-2 rounded-full bg-red-50 text-red-600 hover:bg-red-100 text-sm font-bold transition border border-red-200"
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="bg-blue-50 border border-blue-200 rounded-2xl p-6 mb-8 text-sm text-blue-800 flex gap-4 items-start"
+          >
+            <div class="text-2xl">💡</div>
+            <div>
+              <strong>Informasi Sistem Juara:</strong> Sistem akan otomatis
+              menetapkan Juara 1, 2, dan 3 berdasarkan hasil pertandingan yang
+              Anda tentukan di tab <strong>Bagan</strong>. Anda tidak perlu lagi
+              menginput pemenang secara manual di sini. Lakukan pertandingan
+              hingga babak Final selesai.
+            </div>
+          </div>
+
+          <div
+            class="overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm"
+          >
+            <table
+              class="w-full text-left text-sm text-slate-600 whitespace-nowrap"
+            >
+              <thead
+                class="bg-slate-50 text-xs uppercase text-slate-500 font-semibold border-b border-slate-200"
+              >
+                <tr>
+                  <th class="px-6 py-4">No</th>
+                  <th class="px-6 py-4">Tim</th>
+                  <th class="px-6 py-4">Ketua</th>
+                  <th class="px-6 py-4">WhatsApp</th>
+                  <th class="px-6 py-4">ID Game</th>
+                  <th class="px-6 py-4">Bukti TF</th>
+                  <th class="px-6 py-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody
+                id="adminTableBody"
+                class="divide-y divide-slate-100"
+              ></tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="text-center py-12 hidden">
+            <div
+              class="inline-flex w-16 h-16 bg-slate-100 rounded-full items-center justify-center mb-4"
+            >
+              <span class="text-slate-400 text-2xl">📋</span>
+            </div>
+            <p class="text-slate-500 font-medium">
+              Belum ada tim yang mendaftar.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const KATA_SANDI_ADMIN = "adminstti";
+
+      // ----------------------------------------------------
+      // SISTEM CUSTOM ALERT & CONFIRM
+      // ----------------------------------------------------
+      let confirmCallback = null;
+
+      function showCustomAlert(title, message, type = "info") {
+        document.getElementById("alertTitle").innerText = title;
+        document.getElementById("alertMessage").innerText = message;
+
+        const icon = document.getElementById("alertIcon");
+        if (type === "warning" || type === "error") {
+          icon.className =
+            "w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-black";
+        } else if (type === "success") {
+          icon.className =
+            "w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-black";
+          icon.innerText = "✓";
+        } else {
+          icon.className =
+            "w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-black";
+          icon.innerText = "!";
+        }
+
+        document.getElementById("customAlertModal").classList.remove("hidden");
+      }
+
+      function closeCustomAlert() {
+        document.getElementById("customAlertModal").classList.add("hidden");
+      }
+
+      function showCustomConfirm(title, message, callback) {
+        document.getElementById("confirmTitle").innerText = title;
+        document.getElementById("confirmMessage").innerText = message;
+        confirmCallback = callback;
+        document
+          .getElementById("customConfirmModal")
+          .classList.remove("hidden");
+      }
+
+      function closeCustomConfirm() {
+        document.getElementById("customConfirmModal").classList.add("hidden");
+        confirmCallback = null;
+      }
+
+      document
+        .getElementById("btnConfirmAction")
+        .addEventListener("click", () => {
+          if (confirmCallback) confirmCallback();
+          closeCustomConfirm();
+        });
+
+      // ----------------------------------------------------
+      // NAVIGATION
+      // ----------------------------------------------------
+      function switchTab(tabName) {
+        const tabs = ["home", "bracket", "juara", "admin"];
+        tabs.forEach((tab) => {
+          document.getElementById(`tab-${tab}`).classList.add("hidden");
+          document
+            .getElementById(`btn-${tab}`)
+            .classList.replace("bg-blue-900", "text-slate-500");
+          document
+            .getElementById(`btn-${tab}`)
+            .classList.replace("text-white", "hover:text-blue-900");
+          document
+            .getElementById(`btn-${tab}`)
+            .classList.replace("shadow-md", "hover:bg-slate-100");
+        });
+
+        document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+        document
+          .getElementById(`btn-${tabName}`)
+          .classList.replace("text-slate-500", "bg-blue-900");
+        document
+          .getElementById(`btn-${tabName}`)
+          .classList.replace("hover:text-blue-900", "text-white");
+        document
+          .getElementById(`btn-${tabName}`)
+          .classList.replace("hover:bg-slate-100", "shadow-md");
+
+        if (tabName === "admin") cekStatusLoginAdmin();
+        if (tabName === "bracket") renderBracketData();
+        if (tabName === "juara") renderPengumumanJuara();
+      }
+
+      // ----------------------------------------------------
+      // FORM PENDAFTARAN & KOMPRESI GAMBAR
+      // ----------------------------------------------------
+      document
+        .getElementById("regForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const fileInput = document.getElementById("bukti");
+          const file = fileInput.files[0];
+
+          // Tampilkan Modal Loading
+          document.getElementById("loadingModal").classList.remove("hidden");
+
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = function (event) {
+              // Proses Kompresi Menggunakan Canvas
+              const img = new Image();
+              img.onload = function () {
+                const canvas = document.createElement("canvas");
+                const ctx = canvas.getContext("2d");
+
+                // Maksimal dimensi 800px untuk menghemat localStorage
+                const MAX_WIDTH = 800;
+                const MAX_HEIGHT = 800;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                  if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                  }
+                } else {
+                  if (height > MAX_HEIGHT) {
+                    width *= MAX_HEIGHT / height;
+                    height = MAX_HEIGHT;
+                  }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Konversi kembali ke base64 dengan kompresi JPEG 70%
+                const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
+
+                // Delay sedikit agar animasi loading terlihat natural
+                setTimeout(() => {
+                  simpanData(compressedBase64);
+                }, 600);
+              };
+              img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+          } else {
+            setTimeout(() => {
+              simpanData("");
+            }, 600);
+          }
+        });
+
+      function simpanData(imageString) {
+        const newData = {
+          id: Date.now(),
+          ketua: document.getElementById("ketua").value,
+          tim: document.getElementById("tim").value,
+          wa: document.getElementById("wa").value,
+          idGame: document.getElementById("id_game").value,
+          bukti: imageString,
+          tanggalDaftar: new Date().toLocaleString("id-ID"),
+        };
+
+        let existingData =
+          JSON.parse(localStorage.getItem("mlbb_registrations")) || [];
+        existingData.push(newData);
+
+        try {
+          // Coba simpan ke localStorage
+          localStorage.setItem(
+            "mlbb_registrations",
+            JSON.stringify(existingData),
+          );
+
+          // Jika berhasil
+          document.getElementById("loadingModal").classList.add("hidden");
+          document.getElementById("successModal").classList.remove("hidden");
+          document.getElementById("regForm").reset();
+
+          // Realtime update ke tabel admin
+          if (sessionStorage.getItem("adminSesiAktif") === "true") {
+            renderAdminData();
+          }
+        } catch (e) {
+          // Menangkap Error Quota Exceeded (Storage Full)
+          document.getElementById("loadingModal").classList.add("hidden");
+          showCustomAlert(
+            "Gagal Menyimpan",
+            "Memori perangkat tidak cukup atau file gambar masih terlalu besar. Silahkan bersihkan cache atau gunakan gambar lain.",
+            "error",
+          );
+        }
+      }
+
+      // ----------------------------------------------------
+      // ADMIN PANEL & CRUD
+      // ----------------------------------------------------
+      function cekStatusLoginAdmin() {
+        const isLogged = sessionStorage.getItem("adminSesiAktif");
+        if (isLogged === "true") {
+          document
+            .getElementById("admin-login-section")
+            .classList.add("hidden");
+          document
+            .getElementById("admin-dashboard-section")
+            .classList.remove("hidden");
+          renderAdminData();
+        } else {
+          document
+            .getElementById("admin-login-section")
+            .classList.remove("hidden");
+          document
+            .getElementById("admin-dashboard-section")
+            .classList.add("hidden");
+        }
+      }
+
+      document
+        .getElementById("loginForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (
+            document.getElementById("adminPassword").value === KATA_SANDI_ADMIN
+          ) {
+            sessionStorage.setItem("adminSesiAktif", "true");
+            document.getElementById("adminPassword").value = "";
+            document.getElementById("loginError").classList.add("hidden");
+            cekStatusLoginAdmin();
+          } else {
+            document.getElementById("loginError").classList.remove("hidden");
+          }
+        });
+
+      function adminLogout() {
+        sessionStorage.removeItem("adminSesiAktif");
+        cekStatusLoginAdmin();
+        if (
+          !document.getElementById("tab-bracket").classList.contains("hidden")
+        ) {
+          renderBracketData();
+        }
+      }
+
+      function hapusData(id) {
+        showCustomConfirm(
+          "Hapus Tim",
+          "Apakah kamu yakin ingin menghapus data tim ini? Bagan akan ter-reset jika ada tim yang dihapus!",
+          () => {
+            let existingData =
+              JSON.parse(localStorage.getItem("mlbb_registrations")) || [];
+            existingData = existingData.filter((data) => data.id !== id);
+            localStorage.setItem(
+              "mlbb_registrations",
+              JSON.stringify(existingData),
+            );
+            resetBracket(true);
+            renderAdminData();
+            showCustomAlert("Berhasil", "Tim berhasil dihapus.", "success");
+          },
+        );
+      }
+
+      function bukaEditModal(id) {
+        const dataEdit = (
+          JSON.parse(localStorage.getItem("mlbb_registrations")) || []
+        ).find((d) => d.id === id);
+        if (dataEdit) {
+          document.getElementById("editId").value = dataEdit.id;
+          document.getElementById("editTim").value = dataEdit.tim;
+          document.getElementById("editKetua").value = dataEdit.ketua;
+          document.getElementById("editWa").value = dataEdit.wa;
+          document.getElementById("editIdGame").value = dataEdit.idGame;
+          document.getElementById("editModal").classList.remove("hidden");
+        }
+      }
+      function closeEditModal() {
+        document.getElementById("editModal").classList.add("hidden");
+      }
+
+      document
+        .getElementById("editForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+          const id = parseInt(document.getElementById("editId").value);
+          let existingData =
+            JSON.parse(localStorage.getItem("mlbb_registrations")) || [];
+          const index = existingData.findIndex((data) => data.id === id);
+
+          if (index !== -1) {
+            existingData[index].tim = document.getElementById("editTim").value;
+            existingData[index].ketua =
+              document.getElementById("editKetua").value;
+            existingData[index].wa = document.getElementById("editWa").value;
+            existingData[index].idGame =
+              document.getElementById("editIdGame").value;
+
+            try {
+              localStorage.setItem(
+                "mlbb_registrations",
+                JSON.stringify(existingData),
+              );
+              closeEditModal();
+              renderAdminData();
+
+              if (localStorage.getItem("mlbb_bracket")) {
+                showCustomAlert(
+                  "Peringatan",
+                  "Data tim telah diubah. Apabila kamu merubah NAMA TIM, sebaiknya lakukan 'Reset Bagan' dan 'Spin Lawan' ulang agar bagan ikut diperbarui.",
+                  "warning",
+                );
+              } else {
+                showCustomAlert(
+                  "Tersimpan",
+                  "Perubahan data berhasil disimpan.",
+                  "success",
+                );
+              }
+            } catch (e) {
+              showCustomAlert(
+                "Gagal Menyimpan",
+                "Gagal menyimpan perubahan. Memori penuh.",
+                "error",
+              );
+            }
+          }
+        });
+
+      function renderAdminData() {
+        const tbody = document.getElementById("adminTableBody");
+        const emptyState = document.getElementById("emptyState");
+        const existingData =
+          JSON.parse(localStorage.getItem("mlbb_registrations")) || [];
+
+        tbody.innerHTML = "";
+        if (existingData.length === 0) {
+          emptyState.classList.remove("hidden");
+          tbody.parentElement.classList.add("hidden");
+        } else {
+          emptyState.classList.add("hidden");
+          tbody.parentElement.classList.remove("hidden");
+          existingData.forEach((data, index) => {
+            tbody.innerHTML += `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-6 py-4 font-medium">${index + 1}</td>
+                <td class="px-6 py-4 font-bold text-blue-900">${data.tim}</td>
+                <td class="px-6 py-4">${data.ketua}</td>
+                <td class="px-6 py-4 text-slate-500">${data.wa}</td>
+                <td class="px-6 py-4 text-slate-500">${data.idGame}</td>
+                <td class="px-6 py-4">${data.bukti && data.bukti.trim() ? `<a href="${data.bukti}" target="_blank" class="inline-block px-4 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 rounded-lg text-xs font-bold">Lihat Bukti</a>` : `<span class="inline-block px-4 py-1.5 bg-slate-100 text-slate-400 rounded-lg text-xs font-bold cursor-not-allowed">Tidak Ada Bukti</span>`}</td>
+                <td class="px-6 py-4 flex gap-2 justify-center">
+                  <button onclick="bukaEditModal(${data.id})" class="px-4 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-xs font-bold">Edit</button>
+                  <button onclick="hapusData(${data.id})" class="px-4 py-1.5 bg-red-100 text-red-700 rounded-lg text-xs font-bold">Hapus</button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      }
+
+      // ----------------------------------------------------
+      // BRACKET / MATCHMAKING LOGIC + AUTO WINNER JUARA
+      // ----------------------------------------------------
+      function resetBracket(silent = false) {
+        if (!silent) {
+          showCustomConfirm(
+            "Reset Bagan & Juara",
+            "Yakin ingin menghapus semua bagan dan riwayat pemenang saat ini?",
+            () => {
+              localStorage.removeItem("mlbb_bracket");
+              localStorage.removeItem("mlbb_bronze_match");
+              localStorage.removeItem("mlbb_winners");
+              showCustomAlert(
+                "Reset Berhasil",
+                "Bagan dan status juara telah dikosongkan.",
+                "success",
+              );
+              if (
+                !document
+                  .getElementById("tab-bracket")
+                  .classList.contains("hidden")
+              )
+                renderBracketData();
+            },
+          );
+        } else {
+          localStorage.removeItem("mlbb_bracket");
+          localStorage.removeItem("mlbb_bronze_match");
+          localStorage.removeItem("mlbb_winners");
+        }
+      }
+
+      function generateSpinBracket() {
+        const timData =
+          JSON.parse(localStorage.getItem("mlbb_registrations")) || [];
+        if (timData.length < 2) {
+          showCustomAlert(
+            "Tidak Cukup Tim",
+            "Dibutuhkan minimal 2 Tim terdaftar untuk membuat Matchmaking!",
+            "warning",
+          );
+          return;
+        }
+
+        const buatBagan = () => {
+          localStorage.removeItem("mlbb_bronze_match");
+          localStorage.removeItem("mlbb_winners");
+
+          document.getElementById("spinModal").classList.remove("hidden");
+          setTimeout(() => {
+            let diacak = timData
+              .map((value) => ({ value, sort: Math.random() }))
+              .sort((a, b) => a.sort - b.sort)
+              .map(({ value }) => value);
+
+            let bracketRounds = [];
+            let r1 = [];
+            for (let i = 0; i < diacak.length; i += 2) {
+              let t1 = diacak[i].tim;
+              let t2 = diacak[i + 1] ? diacak[i + 1].tim : null;
+              r1.push({
+                match: Math.floor(i / 2),
+                t1: t1,
+                t2: t2,
+                winner: t2 ? null : t1,
+              });
+            }
+            bracketRounds.push(r1);
+
+            let prevRound = r1;
+            while (prevRound.length > 1) {
+              let nextRound = [];
+              for (let i = 0; i < prevRound.length; i += 2) {
+                let m1 = prevRound[i];
+                let m2 = prevRound[i + 1];
+                nextRound.push({
+                  match: Math.floor(i / 2),
+                  t1: m1.winner || null,
+                  t2: m2 ? m2.winner || null : null,
+                  winner: null,
+                });
+              }
+              bracketRounds.push(nextRound);
+              prevRound = nextRound;
+            }
+
+            localStorage.setItem("mlbb_bracket", JSON.stringify(bracketRounds));
+            document.getElementById("spinModal").classList.add("hidden");
+
+            showCustomAlert(
+              "Selesai",
+              "Bagan berjenjang berhasil dibuat! Silahkan cek di Tab BAGAN.",
+              "success",
+            );
+            switchTab("bracket");
+          }, 2000);
+        };
+
+        if (localStorage.getItem("mlbb_bracket")) {
+          showCustomConfirm(
+            "Bagan Sudah Ada",
+            "Ini akan mengacak ulang SEMUA bagan pertandingan dan mereset status juara. Lanjutkan?",
+            buatBagan,
+          );
+        } else {
+          buatBagan();
+        }
+      }
+
+      // SET WINNER UNTUK BAGAN UTAMA
+      function setWinner(roundIndex, matchIndex, teamName) {
+        if (!teamName) return;
+
+        let bracket = JSON.parse(localStorage.getItem("mlbb_bracket"));
+        let match = bracket[roundIndex][matchIndex];
+        let isFinal = roundIndex === bracket.length - 1;
+
+        if (!match.t1 || (!match.t2 && match.winner)) return;
+
+        match.winner = teamName;
+
+        // Logika Untuk Pindah Ke Babak Selanjutnya
+        if (!isFinal) {
+          let nextMatchIndex = Math.floor(matchIndex / 2);
+          let isTeam1 = matchIndex % 2 === 0;
+
+          if (isTeam1) {
+            bracket[roundIndex + 1][nextMatchIndex].t1 = teamName;
+          } else {
+            bracket[roundIndex + 1][nextMatchIndex].t2 = teamName;
+          }
+          bracket[roundIndex + 1][nextMatchIndex].winner = null;
+        }
+
+        localStorage.setItem("mlbb_bracket", JSON.stringify(bracket));
+
+        // Cek Semi-Final untuk buat Match Perebutan Juara 3
+        if (bracket.length >= 2) {
+          let semiFinalIndex = bracket.length - 2;
+          if (roundIndex === semiFinalIndex) {
+            checkAndCreateBronzeMatch(bracket);
+          }
+        }
+
+        // Logika Otomatis Juara 1 & 2
+        if (isFinal) {
+          let loser = teamName === match.t1 ? match.t2 : match.t1;
+          autoSetJuara(1, teamName);
+          autoSetJuara(2, loser);
+          checkAllFinalsDone();
+        }
+
+        renderBracketData();
+      }
+
+      // Cek dan Buat Pertandingan Juara 3 (Bronze Match)
+      function checkAndCreateBronzeMatch(bracket) {
+        let semiFinalRound = bracket[bracket.length - 2];
+
+        if (semiFinalRound.length !== 2) return;
+
+        let sf1 = semiFinalRound[0];
+        let sf2 = semiFinalRound[1];
+
+        if (sf1.winner && sf2.winner) {
+          let loser1 = sf1.winner === sf1.t1 ? sf1.t2 : sf1.t1;
+          let loser2 = sf2.winner === sf2.t1 ? sf2.t2 : sf2.t1;
+
+          if (loser1 && loser2) {
+            let bronzeMatch = { t1: loser1, t2: loser2, winner: null };
+            let currentBronze = JSON.parse(
+              localStorage.getItem("mlbb_bronze_match"),
+            );
+            if (currentBronze && currentBronze.winner) {
+              if (currentBronze.t1 !== loser1 || currentBronze.t2 !== loser2) {
+                localStorage.setItem(
+                  "mlbb_bronze_match",
+                  JSON.stringify(bronzeMatch),
+                );
+                autoSetJuara(3, null);
+              }
+            } else {
+              localStorage.setItem(
+                "mlbb_bronze_match",
+                JSON.stringify(bronzeMatch),
+              );
+            }
+          }
+        }
+      }
+
+      function setBronzeWinner(teamName) {
+        if (!teamName) return;
+        let bronzeMatch = JSON.parse(localStorage.getItem("mlbb_bronze_match"));
+        if (!bronzeMatch) return;
+
+        bronzeMatch.winner = teamName;
+        localStorage.setItem("mlbb_bronze_match", JSON.stringify(bronzeMatch));
+
+        autoSetJuara(3, teamName);
+        renderBracketData();
+        checkAllFinalsDone();
+      }
+
+      function autoSetJuara(posisi, namaTim) {
+        let winners = JSON.parse(localStorage.getItem("mlbb_winners")) || {};
+        if (posisi === 1) winners.j1 = namaTim;
+        if (posisi === 2) winners.j2 = namaTim;
+        if (posisi === 3) winners.j3 = namaTim;
+
+        if (!winners.j1 && !winners.j2 && !winners.j3) {
+          localStorage.removeItem("mlbb_winners");
+        } else {
+          localStorage.setItem("mlbb_winners", JSON.stringify(winners));
+        }
+      }
+
+      function checkAllFinalsDone() {
+        let bracket = JSON.parse(localStorage.getItem("mlbb_bracket"));
+        let bronzeMatch = JSON.parse(localStorage.getItem("mlbb_bronze_match"));
+        let winners = JSON.parse(localStorage.getItem("mlbb_winners")) || {};
+
+        let isFinalDone =
+          bracket &&
+          bracket.length > 0 &&
+          bracket[bracket.length - 1][0].winner;
+        let needsBronze = bracket && bracket.length >= 2;
+        let isBronzeDone = !needsBronze || (bronzeMatch && bronzeMatch.winner);
+
+        if (isFinalDone && isBronzeDone && winners.j1) {
+          showCustomAlert(
+            "Turnamen Selesai!",
+            "Semua pertandingan final telah usai. Mengalihkan ke halaman Pengumuman Juara.",
+            "success",
+          );
+          setTimeout(() => {
+            switchTab("juara");
+          }, 2000);
+        }
+      }
+
+      function renderBracketData() {
+        const container = document.getElementById("bracket-container");
+        const bronzeContainer = document.getElementById(
+          "bronze-match-container",
+        );
+        const bracket = JSON.parse(localStorage.getItem("mlbb_bracket")) || [];
+        const bronzeMatch = JSON.parse(
+          localStorage.getItem("mlbb_bronze_match"),
+        );
+        const isAdmin = sessionStorage.getItem("adminSesiAktif") === "true";
+
+        const hint = document.getElementById("admin-bracket-hint");
+        if (isAdmin && bracket.length > 0) hint.classList.remove("hidden");
+        else hint.classList.add("hidden");
+
+        if (bracket.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 opacity-70 w-full">
+              <span class="text-5xl block mb-4">🏆</span>
+              <p class="font-semibold text-slate-500">Belum ada bagan pertandingan.</p>
+              <p class="text-sm text-slate-400">Admin perlu melakukan Spin Lawan terlebih dahulu.</p>
+            </div>
+          `;
+          bronzeContainer.innerHTML = "";
+          bronzeContainer.classList.add("hidden");
+          return;
+        }
+
+        let html = "";
+        bracket.forEach((matches, roundIndex) => {
+          let isFinal = roundIndex === bracket.length - 1;
+          let roundName = isFinal
+            ? "Babak Final"
+            : roundIndex === 0
+              ? "Babak Penyisihan"
+              : `Babak Lanjutan ${roundIndex}`;
+
+          html += `<div class="bracket-col flex-none w-[280px] flex flex-col gap-6 relative justify-around mt-12 md:mt-0">`;
+          html += `<h3 class="md:absolute md:-top-14 left-0 right-0 text-center font-bold text-yellow-600 bg-yellow-50 py-2 rounded-xl border border-yellow-200 shadow-sm">${roundName}</h3>`;
+
+          matches.forEach((m) => {
+            let t2Display = m.t2;
+            if (!m.t2 && !m.winner)
+              t2Display = `<span class="text-slate-300 italic text-sm">Menunggu Musuh...</span>`;
+            if (!m.t2 && m.winner)
+              t2Display = `<span class="text-green-500 italic text-sm">(Lolos / BYE)</span>`;
+
+            let t1Display =
+              m.t1 ||
+              `<span class="text-slate-300 italic text-sm">Menunggu Musuh...</span>`;
+
+            let t1Style =
+              m.winner === m.t1
+                ? "text-green-600 font-black"
+                : m.winner
+                  ? "text-red-400 line-through text-sm"
+                  : "text-slate-700 font-bold";
+            let t2Style =
+              m.winner === m.t2
+                ? "text-green-600 font-black"
+                : m.winner && m.t2
+                  ? "text-red-400 line-through text-sm"
+                  : "text-slate-700 font-bold";
+
+            let t1Icon = m.winner === m.t1 ? "👑 " : "";
+            let t2Icon = m.winner === m.t2 ? "👑 " : "";
+
+            let bgStyle = isFinal
+              ? "bg-gradient-to-r from-yellow-50 to-white border-yellow-400 shadow-md"
+              : "bg-white border-blue-100";
+            let headStyle = isFinal
+              ? "bg-yellow-500 text-blue-900"
+              : "bg-blue-900 text-white";
+
+            html += `
+              <div class="${bgStyle} border-2 rounded-2xl shadow-sm overflow-hidden flex flex-col bracket-connector transition hover:border-blue-300 relative my-2">
+                <div class="${headStyle} text-[10px] font-bold py-1 px-3 text-center tracking-widest uppercase">
+                  ${isFinal ? "🏆 GRAND FINAL" : "MATCH " + (m.match + 1)}
+                </div>
+                <div class="flex flex-col">
+                  <button 
+                    onclick="setWinner(${roundIndex}, ${m.match}, '${m.t1}')" 
+                    ${!isAdmin || !m.t1 || m.winner ? "disabled" : ""}
+                    class="p-3 border-b border-slate-100 text-left truncate transition ${t1Style} ${isAdmin && !m.winner && m.t1 && m.t2 ? "hover:bg-blue-50 cursor-pointer" : "cursor-default"}">
+                      ${t1Icon}${t1Display}
+                  </button>
+                  
+                  <button 
+                    onclick="setWinner(${roundIndex}, ${m.match}, '${m.t2}')" 
+                    ${!isAdmin || !m.t2 || m.winner ? "disabled" : ""}
+                    class="p-3 text-left truncate transition ${t2Style} ${isAdmin && !m.winner && m.t1 && m.t2 ? "hover:bg-blue-50 cursor-pointer" : "cursor-default"}">
+                      ${t2Icon}${t2Display}
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        });
+
+        container.innerHTML = html;
+
+        // Render Bronze Match (Juara 3)
+        if (bronzeMatch) {
+          bronzeContainer.classList.remove("hidden");
+
+          let t1Style =
+            bronzeMatch.winner === bronzeMatch.t1
+              ? "text-green-600 font-black"
+              : bronzeMatch.winner
+                ? "text-red-400 line-through text-sm"
+                : "text-slate-700 font-bold";
+          let t2Style =
+            bronzeMatch.winner === bronzeMatch.t2
+              ? "text-green-600 font-black"
+              : bronzeMatch.winner
+                ? "text-red-400 line-through text-sm"
+                : "text-slate-700 font-bold";
+          let t1Icon = bronzeMatch.winner === bronzeMatch.t1 ? "👑 " : "";
+          let t2Icon = bronzeMatch.winner === bronzeMatch.t2 ? "👑 " : "";
+
+          bronzeContainer.innerHTML = `
+              <div class="w-[280px]">
+                <div class="bg-gradient-to-r from-orange-50 to-white border-2 border-orange-300 rounded-2xl shadow-md overflow-hidden flex flex-col relative my-2">
+                  <div class="bg-orange-500 text-white text-[10px] font-bold py-1 px-3 text-center tracking-widest uppercase">
+                    🥉 PEREBUTAN JUARA 3
+                  </div>
+                  <div class="flex flex-col">
+                    <button 
+                      onclick="setBronzeWinner('${bronzeMatch.t1}')" 
+                      ${!isAdmin || bronzeMatch.winner ? "disabled" : ""}
+                      class="p-3 border-b border-slate-100 text-left truncate transition ${t1Style} ${isAdmin && !bronzeMatch.winner ? "hover:bg-orange-100 cursor-pointer" : "cursor-default"}">
+                        ${t1Icon}${bronzeMatch.t1}
+                    </button>
+                    
+                    <button 
+                      onclick="setBronzeWinner('${bronzeMatch.t2}')" 
+                      ${!isAdmin || bronzeMatch.winner ? "disabled" : ""}
+                      class="p-3 text-left truncate transition ${t2Style} ${isAdmin && !bronzeMatch.winner ? "hover:bg-orange-100 cursor-pointer" : "cursor-default"}">
+                        ${t2Icon}${bronzeMatch.t2}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+        } else {
+          bronzeContainer.innerHTML = "";
+          bronzeContainer.classList.add("hidden");
+        }
+      }
+
+      // ----------------------------------------------------
+      // PENGUMUMAN JUARA VIEW
+      // ----------------------------------------------------
+      function renderPengumumanJuara() {
+        const savedWinners =
+          JSON.parse(localStorage.getItem("mlbb_winners")) || null;
+        const podium = document.getElementById("podium-container");
+        const empty = document.getElementById("empty-podium");
+
+        if (
+          savedWinners &&
+          (savedWinners.j1 || savedWinners.j2 || savedWinners.j3)
+        ) {
+          empty.classList.add("hidden");
+          podium.classList.remove("hidden");
+
+          document.getElementById("juara-1-name").innerText =
+            savedWinners.j1 || "TBD";
+          document.getElementById("juara-2-name").innerText =
+            savedWinners.j2 || "TBD";
+          document.getElementById("juara-3-name").innerText =
+            savedWinners.j3 || "TBD";
+        } else {
+          empty.classList.remove("hidden");
+          podium.classList.add("hidden");
+        }
+      }
+    </script>
+  </body>
+</html>

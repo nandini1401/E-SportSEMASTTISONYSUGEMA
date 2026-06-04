@@ -1,0 +1,211 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap");
+
+:root {
+  color-scheme: light;
+  font-family: "Outfit", sans-serif;
+  --primary: #1e3a8a;
+  --primary-glow: rgba(30, 58, 138, 0.15);
+  --secondary: #eab308;
+  --secondary-glow: rgba(234, 179, 8, 0.2);
+  --accent: #ef4444;
+  --dark: #0f172a;
+  --light: #f8fafc;
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(226, 232, 240, 0.8);
+}
+
+* {
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #334155;
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(30, 58, 138, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(234, 179, 8, 0.05) 0%, transparent 40%),
+    linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Premium */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 15px 35px -5px rgba(30, 58, 138, 0.05),
+              0 5px 15px -3px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass:hover {
+  box-shadow: 0 20px 40px -5px rgba(30, 58, 138, 0.08),
+              0 8px 20px -3px rgba(0, 0, 0, 0.03);
+}
+
+/* Input Styles */
+.custom-input,
+.custom-file,
+.custom-select {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  color: var(--dark);
+  transition: all 0.25s ease;
+}
+
+.custom-input:focus,
+.custom-file:focus,
+.custom-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-glow);
+  transform: translateY(-1px);
+}
+
+.custom-input::placeholder {
+  color: #94a3b8;
+}
+
+/* Custom File Upload Styling */
+.custom-file::file-selector-button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  margin-right: 12px;
+  transition: background 0.2s;
+}
+
+.custom-file::file-selector-button:hover {
+  background: #172554;
+}
+
+/* Scrollbar Customization */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animations */
+.fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Floating Orb Elements */
+.bg-orb {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: -1;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.orb-blue {
+  background: rgba(30, 58, 138, 0.3);
+  top: 15%;
+  left: 5%;
+}
+
+.orb-gold {
+  background: rgba(234, 179, 8, 0.2);
+  bottom: 20%;
+  right: 10%;
+}
+
+/* Navigation Link active state */
+.nav-link-active {
+  background-color: var(--primary);
+  color: white !important;
+  box-shadow: 0 10px 15px -3px var(--primary-glow);
+}
+
+/* Bracket Styling */
+.bracket-col {
+  position: relative;
+}
+
+.bracket-connector {
+  position: relative;
+}
+
+@media (min-width: 768px) {
+  .bracket-connector::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -2rem;
+    width: 2rem;
+    height: 2px;
+    background-color: #cbd5e1;
+    z-index: -1;
+  }
+  .bracket-col:last-child .bracket-connector::after {
+    display: none;
+  }
+}
+
+/* Glow effects */
+.glow-primary {
+  box-shadow: 0 0 25px 0 var(--primary-glow);
+}
+
+.glow-secondary {
+  box-shadow: 0 0 25px 0 var(--secondary-glow);
+}
+
+/* Modern Podium Styles */
+.podium-stage {
+  perspective: 1000px;
+}
+
+.podium-box {
+  transform-style: preserve-3d;
+  transition: transform 0.5s ease;
+}
+
+.podium-box:hover {
+  transform: translateZ(10px);
+}

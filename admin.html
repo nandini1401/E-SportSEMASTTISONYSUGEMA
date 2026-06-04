@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Panel | MLBB Tournament STTI Sony Sugema</title>
+    <!-- Tailwind CSS for utility styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Premium External Stylesheet -->
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="p-4 md:p-10 relative">
+    <!-- Floating Background Orbs for Premium Vibe -->
+    <div class="bg-orb orb-blue"></div>
+    <div class="bg-orb orb-gold"></div>
+
+    <!-- Edit Team Modal (Global overlay) -->
+    <div
+      id="editModal"
+      class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 fade-in"
+    >
+      <div
+        class="bg-white p-6 md:p-8 rounded-[2rem] shadow-2xl max-w-md w-full border border-slate-100"
+      >
+        <h3 class="text-2xl font-black text-blue-900 mb-4">Edit Data Tim</h3>
+        <form id="editForm" class="space-y-4">
+          <input type="hidden" id="editId" />
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1"
+              >Nama Tim</label
+            >
+            <input
+              type="text"
+              id="editTim"
+              required
+              class="custom-input w-full rounded-xl p-3 font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1"
+              >Asal Sekolah / Instalasi</label
+            >
+            <input
+              type="text"
+              id="editInstalasi"
+              required
+              class="custom-input w-full rounded-xl p-3 font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1"
+              >Nama Ketua</label
+            >
+            <input
+              type="text"
+              id="editKetua"
+              required
+              class="custom-input w-full rounded-xl p-3 font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1"
+              >WhatsApp</label
+            >
+            <input
+              type="text"
+              id="editWa"
+              required
+              class="custom-input w-full rounded-xl p-3 font-semibold"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1"
+              >ID Game & Server</label
+            >
+            <input
+              type="text"
+              id="editIdGame"
+              required
+              class="custom-input w-full rounded-xl p-3 font-semibold"
+            />
+          </div>
+          <div class="flex gap-3 pt-4">
+            <button
+              type="button"
+              onclick="closeEditModal()"
+              class="flex-1 bg-slate-100 text-slate-600 rounded-xl py-3 font-bold hover:bg-slate-200 transition"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="flex-1 bg-blue-900 text-white rounded-xl py-3 font-bold hover:bg-blue-800 transition"
+            >
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-6xl space-y-8 relative z-10">
+      <!-- Navbar (Consistent Header Component) -->
+      <nav
+        class="glass rounded-full px-4 md:px-6 py-4 flex flex-wrap gap-4 justify-between items-center relative z-20 shadow-lg"
+      >
+        <div
+          class="font-black text-blue-900 tracking-wider flex items-center gap-3"
+        >
+          <img
+            src="logo.jpeg"
+            alt="Logo Turnamen MLBB"
+            class="w-10 h-10 md:w-12 md:h-12 rounded-xl shadow-sm object-cover border border-blue-100"
+          />
+          <span
+            class="hidden sm:inline text-lg tracking-widest font-black text-blue-900"
+            >STTIS ESPORTS</span
+          >
+        </div>
+        <div class="flex gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
+          <a
+            href="index.html"
+            id="btn-home"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Home
+          </a>
+          <a
+            href="bagan.html"
+            id="btn-bracket"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Bagan
+          </a>
+          <a
+            href="pengumuman.html"
+            id="btn-juara"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Pengumuman
+          </a>
+          <a
+            href="admin.html"
+            id="btn-admin"
+            class="px-5 py-2 rounded-full text-slate-500 hover:bg-slate-100 hover:text-blue-900 text-sm font-semibold transition whitespace-nowrap"
+          >
+            Admin Panel
+          </a>
+        </div>
+      </nav>
+
+      <!-- Main Admin View Container -->
+      <div id="tab-admin" class="fade-in space-y-6">
+        <!-- Admin Login Section -->
+        <section
+          id="admin-login-section"
+          class="glass rounded-[2.5rem] p-8 max-w-md mx-auto mt-12 text-center border-t-[8px] border-t-blue-900 shadow-2xl relative"
+        >
+          <div class="mb-6 flex flex-col items-center">
+            <img
+              src="logo.jpeg"
+              alt="Logo Turnamen MLBB"
+              class="w-20 h-20 mb-4 rounded-3xl shadow-md object-cover border-2 border-white"
+            />
+            <h2 class="text-2xl font-black text-blue-900">Admin Login</h2>
+            <p class="text-slate-500 mt-2 text-sm font-semibold">
+              Masukkan sandi panel untuk mengelola data turnamen.
+            </p>
+          </div>
+
+          <form id="loginForm" class="grid gap-4">
+            <input
+              type="password"
+              id="adminPassword"
+              placeholder="Kata Sandi"
+              required
+              class="custom-input w-full rounded-2xl p-4 text-center tracking-widest text-lg font-bold shadow-sm"
+            />
+            <p
+              id="loginError"
+              class="text-red-500 text-sm font-bold hidden animate-pulse"
+            >
+              Sandi salah, silakan coba lagi!
+            </p>
+            <button
+              type="submit"
+              class="w-full rounded-2xl bg-blue-900 hover:bg-blue-800 px-6 py-4 text-base font-black text-white shadow-xl transition"
+            >
+              MASUK PANEL ADMIN
+            </button>
+          </form>
+        </section>
+
+        <!-- Admin Dashboard Section (Shown post-login) -->
+        <section
+          id="admin-dashboard-section"
+          class="glass rounded-[2.5rem] p-8 hidden border-t-[8px] border-t-blue-900 shadow-2xl relative"
+        >
+          <!-- Controls Header -->
+          <div
+            class="mb-8 border-b border-slate-100 pb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+          >
+            <div class="flex items-center gap-4">
+              <img
+                src="posterml.png"
+                alt="Logo Turnamen MLBB"
+                class="w-14 h-14 rounded-2xl shadow-md object-cover border-2 border-white hidden sm:block"
+              />
+              <div>
+                <h2 class="text-2xl font-black text-blue-900">
+                  Admin Dashboard
+                </h2>
+                <p class="text-slate-500 mt-1 text-sm font-semibold">
+                  Kelola Data Pendaftar, Reset Bagan, & Acak Matchmaking.
+                </p>
+              </div>
+            </div>
+
+            <!-- Operations row -->
+            <div class="flex flex-wrap gap-2.5">
+              <button
+                onclick="resetBracket()"
+                class="px-5 py-2.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-bold transition border border-slate-200 shadow-sm flex items-center gap-2"
+              >
+                🔄 Reset Bagan
+              </button>
+              <button
+                onclick="generateSpinBracket()"
+                class="px-5 py-2.5 rounded-full bg-yellow-400 text-blue-900 hover:bg-yellow-500 text-sm font-bold transition border border-yellow-500 shadow-md flex items-center gap-2"
+              >
+                🎲 Spin Lawan
+              </button>
+              <button
+                onclick="adminLogout()"
+                class="px-5 py-2.5 rounded-full bg-red-50 text-red-600 hover:bg-red-100 text-sm font-bold transition border border-red-200"
+              >
+                Logout Panel
+              </button>
+            </div>
+          </div>
+
+          <!-- Internal Tabs Navigation -->
+          <div
+            class="flex gap-3 mb-6 border-b border-slate-100 pb-4 overflow-x-auto no-scrollbar"
+          >
+            <button
+              id="tab-btn-pendaftar"
+              type="button"
+              onclick="switchAdminTab('pendaftar')"
+              class="px-5 py-2.5 rounded-xl bg-blue-900 text-white font-extrabold text-sm shadow-md transition flex items-center gap-2"
+            >
+              📋 Data Pendaftar
+            </button>
+            <button
+              id="tab-btn-pengaturan"
+              type="button"
+              onclick="switchAdminTab('pengaturan')"
+              class="px-5 py-2.5 rounded-xl bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-700 font-extrabold text-sm transition flex items-center gap-2 border border-slate-100 shadow-sm"
+            >
+              ⚙️ Pengaturan Tampilan
+            </button>
+          </div>
+
+          <!-- Tab 1: Registrants List -->
+          <div id="admin-pendaftar-tab" class="space-y-6">
+            <!-- Info Box -->
+            <div
+              class="bg-blue-50/70 border border-blue-200/50 rounded-2xl p-6 mb-8 text-sm text-blue-950 flex gap-4 items-start shadow-sm"
+            >
+              <div class="text-2xl">💡</div>
+              <div class="font-medium">
+                <strong>Sistem Penentuan Juara:</strong> Sistem akan otomatis
+                menetapkan Juara 1, 2, dan 3 berdasarkan hasil pertandingan yang
+                Anda loloskan langsung di tab
+                <a href="bagan.html" class="font-bold text-blue-700 underline"
+                  >Bagan Pertandingan</a
+                >. Anda tidak perlu menginput pemenang secara manual. Cukup
+                update bagan hingga Babak Final selesai!
+              </div>
+            </div>
+
+            <!-- Table Header & Action Controls Bar -->
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm mb-6"
+            >
+              <div class="space-y-1">
+                <h3
+                  class="text-base font-black text-blue-900 tracking-wider uppercase"
+                >
+                  Daftar Tim Resmi
+                </h3>
+                <p
+                  class="text-[11px] text-slate-400 font-extrabold flex items-center gap-1.5 mt-0.5"
+                >
+                  <span>📊</span>
+                  <span>Total Terverifikasi:</span>
+                  <span
+                    id="registrants-count"
+                    class="bg-blue-50 text-blue-900 px-2 py-0.5 rounded-md font-black text-[11px] border border-blue-100"
+                    >0 Tim</span
+                  >
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Search Box -->
+                <div class="relative min-w-[220px] flex-1 sm:flex-initial">
+                  <span
+                    class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"
+                    >🔍</span
+                  >
+                  <input
+                    type="text"
+                    id="searchRegistrant"
+                    placeholder="Cari Tim / Ketua / Sekolah..."
+                    onkeyup="filterRegistrantsTable()"
+                    class="custom-input w-full rounded-xl py-2.5 pl-10 pr-4 text-xs font-semibold shadow-inner border border-slate-100"
+                  />
+                </div>
+
+                <!-- Download PDF Button -->
+                <button
+                  type="button"
+                  onclick="unduhDataPendaftar()"
+                  class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-950 text-white font-extrabold text-xs shadow-md shadow-blue-900/10 hover:shadow-lg hover:shadow-blue-900/20 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center gap-2 border border-blue-950"
+                >
+                  📥 Unduh Laporan PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- Registrants Table -->
+            <div
+              class="overflow-x-auto bg-white rounded-2xl border border-slate-100 shadow-sm"
+            >
+              <table
+                class="w-full text-left text-sm text-slate-600 whitespace-nowrap"
+              >
+                <thead
+                  class="bg-slate-50 text-xs uppercase text-slate-500 font-extrabold border-b border-slate-100"
+                >
+                  <tr>
+                    <th class="px-6 py-4">No</th>
+                    <th class="px-6 py-4">Tim</th>
+                    <th class="px-6 py-4">Ketua / Sekolah</th>
+                    <th class="px-6 py-4">WhatsApp</th>
+                    <th class="px-6 py-4">ID Game</th>
+                    <th class="px-6 py-4">Bukti TF</th>
+                    <th class="px-6 py-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody" class="divide-y divide-slate-100">
+                  <!-- Populated dynamically via admin.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty Table State -->
+            <div id="emptyState" class="text-center py-16 hidden">
+              <div
+                class="inline-flex w-16 h-16 bg-slate-100 rounded-full items-center justify-center mb-4"
+              >
+                <span class="text-slate-400 text-3xl">📋</span>
+              </div>
+              <p class="text-blue-900 font-bold text-lg">
+                Belum ada tim yang mendaftar.
+              </p>
+              <p class="text-slate-400 text-sm font-medium mt-1">
+                Data pendaftaran tim baru akan otomatis muncul di tabel ini.
+              </p>
+            </div>
+          </div>
+
+          <!-- Tab 2: Appearance & Configuration Settings -->
+          <div id="admin-pengaturan-tab" class="hidden space-y-6 fade-in">
+            <form id="settingsForm" class="space-y-6 max-w-4xl">
+              <div class="grid gap-6 md:grid-cols-2">
+                <!-- Registration Status Toggle -->
+                <div
+                  class="glass p-6 rounded-2xl border border-slate-100 flex flex-col justify-between shadow-sm"
+                >
+                  <div>
+                    <h4 class="text-base font-black text-blue-900">
+                      Status Registrasi
+                    </h4>
+                    <p class="text-xs text-slate-400 font-semibold mt-1">
+                      Mengaktifkan/menonaktifkan formulir pendaftaran di halaman
+                      utama.
+                    </p>
+                  </div>
+                  <div class="mt-4 flex gap-2">
+                    <button
+                      type="button"
+                      id="status-buka-btn"
+                      onclick="setRegisterStatus('buka')"
+                      class="flex-1 py-3 rounded-xl font-extrabold text-sm transition text-center shadow-sm border border-green-200 bg-green-50 text-green-700"
+                    >
+                      🟢 BUKA
+                    </button>
+                    <button
+                      type="button"
+                      id="status-tutup-btn"
+                      onclick="setRegisterStatus('tutup')"
+                      class="flex-1 py-3 rounded-xl font-extrabold text-sm transition text-center shadow-sm border border-slate-200 bg-slate-50 text-slate-400"
+                    >
+                      🔴 TUTUP
+                    </button>
+                    <input type="hidden" id="settingStatus" value="buka" />
+                  </div>
+                </div>
+
+                <!-- Registration Fee Configuration -->
+                <div
+                  class="glass p-6 rounded-2xl border border-slate-100 flex flex-col justify-between shadow-sm"
+                >
+                  <div>
+                    <h4 class="text-base font-black text-blue-900">
+                      Biaya Pendaftaran
+                    </h4>
+                    <p class="text-xs text-slate-400 font-semibold mt-1">
+                      Biaya pendaftaran tim yang akan ditampilkan di halaman
+                      utama.
+                    </p>
+                  </div>
+                  <div class="mt-4 relative">
+                    <span
+                      class="absolute left-4 top-1/2 -translate-y-1/2 font-extrabold text-slate-400 text-sm"
+                      >Rp</span
+                    >
+                    <input
+                      type="text"
+                      id="settingBiaya"
+                      required
+                      placeholder="100.000"
+                      class="custom-input w-full rounded-xl p-3.5 pl-11 font-extrabold text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Main Hero Banner Text Contents -->
+              <div
+                class="glass p-6 rounded-2xl border border-slate-100 space-y-4 shadow-sm"
+              >
+                <h4
+                  class="text-base font-black text-blue-900 border-b border-slate-100 pb-2 flex items-center gap-2"
+                >
+                  📝 Konten Teks Halaman Depan
+                </h4>
+
+                <div class="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1"
+                      >Nama Penyelenggara / Kampus</label
+                    >
+                    <input
+                      type="text"
+                      id="settingPenyelenggara"
+                      required
+                      placeholder="STTI Sony Sugema"
+                      class="custom-input w-full rounded-xl p-3.5 font-semibold text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1"
+                      >Judul Utama Turnamen</label
+                    >
+                    <input
+                      type="text"
+                      id="settingNamaTurnamen"
+                      required
+                      placeholder="MLBB TOURNAMENT"
+                      class="custom-input w-full rounded-xl p-3.5 font-semibold text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1"
+                      >Sub-event Title</label
+                    >
+                    <input
+                      type="text"
+                      id="settingEventSub"
+                      required
+                      placeholder="Turnamen Mobile Legends"
+                      class="custom-input w-full rounded-xl p-3.5 font-semibold text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1"
+                      >Link Grup WhatsApp Resmi</label
+                    >
+                    <input
+                      type="text"
+                      id="settingLinkWa"
+                      required
+                      placeholder="https://chat.whatsapp.com/LmIuCp..."
+                      class="custom-input w-full rounded-xl p-3.5 font-semibold text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1"
+                    >Deskripsi Detail Turnamen</label
+                  >
+                  <textarea
+                    id="settingDeskripsi"
+                    required
+                    rows="3"
+                    placeholder="Masukkan penjelasan dan detail hadiah turnamen..."
+                    class="custom-input w-full rounded-xl p-3.5 font-semibold text-sm leading-relaxed"
+                  ></textarea>
+                </div>
+              </div>
+
+              <!-- Poster Settings Section -->
+              <div
+                class="glass p-6 rounded-2xl border border-slate-100 flex flex-col md:flex-row gap-6 items-center shadow-sm"
+              >
+                <div class="flex-1 space-y-2">
+                  <h4 class="text-base font-black text-blue-900">
+                    Poster Turnamen
+                  </h4>
+                  <p
+                    class="text-xs text-slate-400 font-semibold leading-relaxed"
+                  >
+                    Unggah gambar poster turnamen baru untuk diperbarui di
+                    halaman depan secara dinamis. Format: JPG, JPEG, PNG (maks.
+                    1.5MB untuk performa cache browser optimal).
+                  </p>
+                  <div class="pt-3">
+                    <input
+                      type="file"
+                      id="settingPosterFile"
+                      accept="image/*"
+                      class="custom-file w-full rounded-xl p-2.5 text-xs font-semibold cursor-pointer shadow-sm"
+                    />
+                    <input type="hidden" id="settingPosterBase64" />
+                  </div>
+                </div>
+                <div
+                  class="w-28 h-36 rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex items-center justify-center relative shadow-sm shrink-0"
+                >
+                  <img
+                    id="settingPosterPreview"
+                    src="posterml.png"
+                    alt="Pratinjau Poster"
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+
+              <!-- Submit & Default buttons -->
+              <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button
+                  type="button"
+                  onclick="resetToDefaultSettings()"
+                  class="px-6 py-4 bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold rounded-2xl text-sm transition border border-slate-200"
+                >
+                  Reset Bawaan
+                </button>
+                <button
+                  type="submit"
+                  class="flex-1 bg-blue-900 hover:bg-blue-800 text-white font-black rounded-2xl py-4 text-base shadow-xl shadow-blue-900/10 transition hover:-translate-y-0.5"
+                >
+                  SIMPAN PENGATURAN TAMPILAN
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Script dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+      // Expose jsPDF globally so that the jspdf-autotable plugin can register properly
+      if (window.jspdf) {
+        window.jsPDF = window.jspdf.jsPDF;
+      }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script src="js/shared.js"></script>
+    <script src="js/admin.js"></script>
+  </body>
+</html>
